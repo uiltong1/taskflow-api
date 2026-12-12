@@ -9,6 +9,7 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { TasksController } from './tasks.controller.js';
 import { TasksService } from './tasks.service.js';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 
 const taskId = '507f1f77bcf86cd799439011';
 const task = { _id: taskId, title: 'Estudar NestJS', completed: false };
@@ -27,7 +28,12 @@ describe('TasksController (HTTP)', () => {
     const moduleRef = await Test.createTestingModule({
       controllers: [TasksController],
       providers: [{ provide: TasksService, useValue: service }],
-    }).compile();
+    })
+      // The guard itself is covered in jwt-auth.guard.spec.ts and in the
+      // e2e test; here the service behaviour is under test.
+      .overrideGuard(JwtAuthGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     app = moduleRef.createNestApplication();
     app.useGlobalPipes(new StandardSchemaValidationPipe());

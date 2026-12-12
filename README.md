@@ -59,3 +59,46 @@ curl -X POST http://localhost:3000/tasks \
 
 curl http://localhost:3000/tasks
 ```
+
+## Commits
+
+Os commits seguem o padrão [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<tipo>: <descrição curta no imperativo>
+```
+
+Tipos usados no projeto:
+
+| Tipo | Quando usar |
+| --- | --- |
+| `feat` | Nova funcionalidade |
+| `fix` | Correção de bug |
+| `test` | Adição ou ajuste de testes |
+| `docs` | Mudança só em documentação |
+| `chore` | Configuração, dependências, build |
+| `refactor` | Refatoração sem mudar comportamento |
+
+Exemplos: `feat: add tasks CRUD module with Mongoose`, `fix: return 404 for missing task`, `docs: add commit conventions to README`.
+
+## OpenSpec
+
+Mudanças relevantes são propostas e acompanhadas com OpenSpec
+(`openspec/`): o contexto do projeto está em `openspec/project.md` e as
+especificações em `openspec/specs/`.
+
+```bash
+npx @fission-ai/openspec change new <nome-da-mudanca>  # propor uma mudança
+npx @fission-ai/openspec validate <nome-da-mudanca>    # validar a proposta
+npx @fission-ai/openspec archive <nome-da-mudanca>     # arquivar após concluir
+```
+
+## Arquivos de agentes
+
+Instruções para agentes de código estão em `AGENTS.md` (e `CLAUDE.md`
+aponta para ele), e as skills do NestJS ficam em `.agents/skills/` e
+`.claude/skills/`. Elas são instaladas/atualizadas com:
+
+```bash
+npx @nestjs/skills add --agent all
+```

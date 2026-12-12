@@ -47,6 +47,22 @@ Sem um token Bearer válido, as rotas de `/tasks` respondem 401. O token
 forte no `.env` (nunca commite o valor real). As senhas são guardadas
 apenas como hash bcrypt e nunca aparecem nas respostas.
 
+### Criar um usuário pelo terminal (seed)
+
+Se preferir não usar o `POST /auth/register`, dá para criar o usuário
+direto no banco com o script `seed:user` (a senha precisa ter no
+mínimo 8 caracteres; se o e-mail já existir, nada é criado):
+
+```bash
+# Local
+npm run seed:user -- --email voce@exemplo.com --password senha123
+
+# Com Docker (com a stack no ar — o script já vai compilado na imagem)
+docker compose exec app node dist/seed-user.js --email voce@exemplo.com --password senha123
+```
+
+Depois é só fazer login com esse e-mail e senha no `POST /auth/login`.
+
 ## Rodar com Docker (recomendado)
 
 ```bash

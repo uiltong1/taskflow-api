@@ -14,7 +14,54 @@ API de estudo em NestJS com CRUD de tarefas, persistida em MongoDB.
 
 Uma tarefa tem `title` (obrigatório), `description` (opcional) e
 `completed` (padrão `false`). Rotas com `:id` validam o ObjectId do
-MongoDB e retornam 404 quando a tarefa não existe.
+MongoDB e retornam 404 quando a tarefa não existe. Todas as rotas de
+`/tasks` exigem autenticação (veja abaixo).
+
+## Autenticação
+
+| Método | Rota             | Descrição                          |
+| ------ | ---------------- | ---------------------------------- |
+| POST   | `/auth/register` | Cadastra um usuário (201)          |
+| POST   | `/auth/login`    | Faz login e devolve um token (200) |
+
+Cadastre um usuário e faça login para obter o token JWT (válido por
+1 hora). Depois envie o token no cabeçalho `Authorization` em todas as
+requisições para `/tasks`:
+
+```bash
+curl -X POST http://localhost:3000/auth/register \
+  -H 'Content-Type: application/json' \
+  -d '{"email": "ana@exemplo.com", "password": "senha123"}'
+
+TOKEN=$(curl -s -X POST http://localhost:3000/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email": "ana@exemplo.com", "password": "senha123"}' \
+  | python3 -c 'import sys, json; print(json.load(sys.stdin)["access_token"])')
+
+curl http://localhost:3000/tasks \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+Sem um token Bearer válido, as rotas de `/tasks` respondem 401. O token
+é assinado com o segredo da variável `JWT_SECRET` — defina um valor
+forte no `.env` (nunca commite o valor real). As senhas são guardadas
+apenas como hash bcrypt e nunca aparecem nas respostas.
+
+### Criar um usuário pelo terminal (seed)
+
+Se preferir não usar o `POST /auth/register`, dá para criar o usuário
+direto no banco com o script `seed:user` (a senha precisa ter no
+mínimo 8 caracteres; se o e-mail já existir, nada é criado):
+
+```bash
+# Local
+npm run seed:user -- --email voce@exemplo.com --password senha123
+
+# Com Docker (com a stack no ar — o script já vai compilado na imagem)
+docker compose exec app node dist/seed-user.js --email voce@exemplo.com --password senha123
+```
+
+Depois é só fazer login com esse e-mail e senha no `POST /auth/login`.
 
 ## Rodar com Docker (recomendado)
 
@@ -54,10 +101,12 @@ npm run build     # compila o TypeScript
 
 ```bash
 curl -X POST http://localhost:3000/tasks \
+  -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"title": "Estudar NestJS", "description": "CRUD com Mongoose"}'
 
-curl http://localhost:3000/tasks
+curl http://localhost:3000/tasks \
+  -H "Authorization: Bearer $TOKEN"
 ```
 
 ## Commits

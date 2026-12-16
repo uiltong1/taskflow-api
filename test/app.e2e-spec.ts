@@ -96,4 +96,19 @@ describe('AppController (e2e)', () => {
       listed.body.some((t: { _id: string }) => t._id === created.body._id),
     ).toBe(true);
   });
+
+  it('protects /ai/chat with JWT', async () => {
+    // No token.
+    await request(app.getHttpServer())
+      .post('/ai/chat')
+      .send({ message: 'o que eu tenho pra hoje?' })
+      .expect(401);
+
+    // Invalid token.
+    await request(app.getHttpServer())
+      .post('/ai/chat')
+      .set('Authorization', 'Bearer token-invalido')
+      .send({ message: 'o que eu tenho pra hoje?' })
+      .expect(401);
+  });
 });

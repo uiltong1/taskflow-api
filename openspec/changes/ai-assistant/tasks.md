@@ -60,4 +60,5 @@
 - [x] Rodar `npx @fission-ai/openspec validate` (válido).
 - [ ] Ao concluir (após o merge do PR), arquivar com
   `npx @fission-ai/openspec archive ai-assistant`.
-- [ ] Commitar no padrão Conventional Commits (`feat: ...`).
+- [x] Commitar no padrão Conventional Commits (`feat: ...`) — 4 commits
+  na branch `feat/ai-assistant` (chore, feat, test, docs).

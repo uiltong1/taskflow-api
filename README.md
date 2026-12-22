@@ -11,6 +11,7 @@ API de estudo em NestJS com CRUD de tarefas, persistida em MongoDB.
 | POST   | `/tasks`      | Cria uma tarefa        |
 | PATCH  | `/tasks/:id`  | Atualiza uma tarefa    |
 | DELETE | `/tasks/:id`  | Remove uma tarefa      |
+| POST   | `/ai/chat`    | Conversa com o assistente de IA |
 
 Uma tarefa tem `title` (obrigatório), `description` (opcional) e
 `completed` (padrão `false`). Rotas com `:id` validam o ObjectId do
@@ -62,6 +63,40 @@ docker compose exec app node dist/seed-user.js --email voce@exemplo.com --passwo
 ```
 
 Depois é só fazer login com esse e-mail e senha no `POST /auth/login`.
+
+## Assistente de IA
+
+O endpoint `POST /ai/chat` recebe uma mensagem em linguagem natural e
+devolve a resposta do assistente com a lista de ações executadas. O
+assistente usa tool calling (pacote oficial `@nestjs/ai`) e pode listar,
+buscar, criar, concluir e remover tarefas. Também exige um token Bearer
+válido, como as rotas de `/tasks`.
+
+```bash
+curl -X POST http://localhost:3000/ai/chat \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"message": "cria uma tarefa pra revisar o PR amanhã"}'
+```
+
+Resposta:
+
+```json
+{
+  "reply": "Tarefa criada: revisar o PR.",
+  "actions": [{ "tool": "create_task", "summary": "tarefa \"revisar o PR\" criada" }]
+}
+```
+
+O corpo aceita `message` (obrigatória, 1 a 2000 caracteres) e `history`
+(opcional, até 10 mensagens anteriores com `role` `user` ou `assistant`).
+O loop de ferramentas tem no máximo 5 iterações por requisição.
+
+O modelo é configurado pelas variáveis de ambiente `OPENAI_API_KEY`
+(obrigatória) e `OPENAI_MODEL` (opcional, padrão `gpt-4o-mini`), no
+`.env`. Sem a chave, o endpoint responde 503. A chave nunca é logada
+nem commitada. Cada chamada consome tokens do provedor; em volume de
+estudo o custo é baixo, mas não é gratuito.
 
 ## Rodar com Docker (recomendado)
 
